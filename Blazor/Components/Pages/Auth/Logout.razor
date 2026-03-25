@@ -1,0 +1,38 @@
+@page "/Logout"
+@using Blazor.Common.Auth.Services
+@using Microsoft.AspNetCore.Authentication
+
+@inject NavigationManager Nav
+@inject AuthService Service
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body flex-column">
+                <div class="text-center">
+                    <img src="favicon.png" style="max-height: 5rem"/>
+                </div>
+                <div class="text-center mt-2">
+                    <span class="text-danger fw-bolder">
+                        You've successfully logged out of application.
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        var errorMessages = await Service.Logout();
+
+        if (errorMessages.Any())
+        {
+            Nav.NavigateTo("/logout", true);
+        }
+    }
+
+}

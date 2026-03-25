@@ -1,6 +1,8 @@
+using Blazor.Common.Auth.Services;
 using General.Data;
 using General.Data.Types;
 using General.Features;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -46,6 +48,25 @@ public static class ApplicationService
                             await db.SaveChangesAsync(cancelToken);
                         })
                     );
+        }
+
+        public void AddSecurity()
+        {
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddScoped<AuthService>();
+            
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(opt =>
+                {
+                    opt.Cookie.Name = "auth_cookie";
+                    opt.Cookie.MaxAge = TimeSpan.FromMinutes(30);
+                    opt.LoginPath = "/login";
+                    opt.AccessDeniedPath = "/access-denied";
+                    opt.LogoutPath = "/logout";
+                });
+            
+            builder.Services.AddAuthorization();
+            builder.Services.AddCascadingAuthenticationState();
         }
         
         public void AddApplicationService()
